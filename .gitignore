@@ -1,0 +1,18 @@
+# Dependencies & Build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secrets & Environment
+.env
+.env.local
+.env.*.local
+
+# Caches & Local Python Venv / Reference Audio
+server/.cache/
+tts/.venv/
+tts/reference/*.wav
+tts/reference/*.mp3
+tts/reference/*.m4a
+tts/reference/*.txt
+!tts/reference/README.md

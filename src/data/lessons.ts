@@ -1,0 +1,316 @@
+import type { Lesson } from '../types/curriculum';
+
+/** Pelajaran Modul 1 dan Modul 4 (format awal). Modul lain ada di src/data/n5/. */
+export const LESSONS: Lesson[] = [
+  // =========================================================================
+  // MODUL 1 — HIRAGANA DASAR (TERSEDIA PENUH)
+  // =========================================================================
+  {
+    id: 'n5-1-1-hiragana-vokal',
+    levelId: 'jlpt-n5',
+    moduleId: 'n5-mod-01-hiragana-dasar',
+    order: 1,
+    code: '1.1',
+    title: 'Lima Vokal Dasar: あ・い・う・え・お',
+    estimatedMinutes: 7,
+    status: 'available',
+    objective: {
+      summary: 'Membedakan bunyi dan bentuk lima huruf vokal hiragana (あ・い・う・え・お) tanpa melihat romaji.',
+      observableCriteria: [
+        'Mampu menunjuk huruf あ, い, う, え, atau お ketika mendengar bunyinya tanpa bantuan romaji.',
+        'Mampu mengucapkan bunyi う dengan bibir rileks dan え seperti "e" pada kata "bebek".',
+        'Mampu menyusun kata dua vokal sederhana seperti あい (cinta) dan あお (biru).',
+      ],
+      passThresholdPercent: 75,
+      whyItMatters:
+        'Hampir seluruh huruf hiragana lain dibangun dari lima bunyi vokal ini. Jika lima vokal ini mantap sejak awal, baris berikutnya akan terasa jauh lebih mudah.',
+    },
+    exampleIds: [
+      'ex-1-1-a',
+      'ex-1-1-i',
+      'ex-1-1-u',
+      'ex-1-1-e',
+      'ex-1-1-o',
+      'ex-1-1-ai',
+    ],
+    guidedQuestionIds: ['q-1-1-g1', 'q-1-1-g2', 'q-1-1-g3'],
+    finalQuestionIds: ['q-1-1-f1', 'q-1-1-f2', 'q-1-1-f3', 'q-1-1-f4'],
+  },
+  {
+    id: 'n5-1-2-hiragana-baris-k',
+    levelId: 'jlpt-n5',
+    moduleId: 'n5-mod-01-hiragana-dasar',
+    order: 2,
+    code: '1.2',
+    title: 'Baris K: か・き・く・け・こ',
+    estimatedMinutes: 7,
+    status: 'available',
+    objective: {
+      summary: 'Membaca, mendengar, dan menyusun kata dasar dari gabungan vokal dan baris K (か・き・く・け・こ).',
+      observableCriteria: [
+        'Mampu membedakan bentuk か, き, く, け, dan こ beserta bunyinya.',
+        'Mampu membaca kata nyata seperti かお (wajah), あか (merah), dan えき (stasiun).',
+        'Mampu menyusun kata bahasa Jepang dua suku kata dari potongan huruf yang didengar atau diminta.',
+      ],
+      passThresholdPercent: 75,
+      whyItMatters:
+        'Begitu mengenal baris K saja, Anda sudah bisa membaca puluhan kata Jepang sehari-hari tanpa romaji sama sekali.',
+    },
+    exampleIds: [
+      'ex-1-2-ka',
+      'ex-1-2-ki',
+      'ex-1-2-ku',
+      'ex-1-2-ke',
+      'ex-1-2-ko',
+      'ex-1-2-kao',
+    ],
+    guidedQuestionIds: ['q-1-2-g1', 'q-1-2-g2'],
+    finalQuestionIds: ['q-1-2-f1', 'q-1-2-f2', 'q-1-2-f3', 'q-1-2-f4'],
+  },
+  {
+    id: 'n5-1-3-hiragana-baris-s',
+    levelId: 'jlpt-n5',
+    moduleId: 'n5-mod-01-hiragana-dasar',
+    order: 3,
+    code: '1.3',
+    title: 'Baris S: さ・し・す・せ・そ',
+    estimatedMinutes: 7,
+    status: 'available',
+    objective: {
+      summary: 'Mengenali baris S dengan pelafalan khas し (shi) dan membaca kata pendek yang memakainya.',
+      observableCriteria: [
+        'Mampu membedakan bunyi し (shi) yang tidak dibaca "si" seperti dalam bahasa Indonesia.',
+        'Mampu memilih huruf さ・し・す・せ・そ dari rekaman suara tanpa melihat transkrip.',
+        'Mampu menyusun kata harian seperti いす (kursi) dan かさ (payung).',
+      ],
+      passThresholdPercent: 75,
+      whyItMatters:
+        'Baris S memperkenalkan perubahan bunyi pertama yang sering membuat pemula Indonesia keliru: huruf kedua berbunyi "shi", bukan "si".',
+    },
+    exampleIds: [
+      'ex-1-3-sa',
+      'ex-1-3-shi',
+      'ex-1-3-su',
+      'ex-1-3-se',
+      'ex-1-3-so',
+      'ex-1-3-sushi',
+    ],
+    guidedQuestionIds: ['q-1-3-g1', 'q-1-3-g2'],
+    finalQuestionIds: ['q-1-3-f1', 'q-1-3-f2', 'q-1-3-f3', 'q-1-3-f4'],
+  },
+  {
+    id: 'n5-1-4-hiragana-baris-t',
+    levelId: 'jlpt-n5',
+    moduleId: 'n5-mod-01-hiragana-dasar',
+    order: 4,
+    code: '1.4',
+    title: 'Baris T: た・ち・つ・て・と',
+    estimatedMinutes: 8,
+    status: 'available',
+    objective: {
+      summary: 'Membedakan bunyi khusus ち (chi) dan つ (tsu) serta membaca kosakata gabungan baris あ〜と.',
+      observableCriteria: [
+        'Mampu membedakan pelafalan ち (chi) dan つ (tsu) agar tidak tertukar dengan "ti" dan "tu".',
+        'Mampu mengenali lima huruf baris T lewat bunyi dan bentuk visualnya.',
+        'Mampu menyusun kata sehari-hari seperti くつ (sepatu) dan とけい (jam).',
+      ],
+      passThresholdPercent: 75,
+      whyItMatters:
+        'Dua huruf di baris ini (ち dan つ) memiliki bunyi yang tidak ada di ejaan baku bahasa Indonesia, namun sangat sering dipakai pada kata sehari-hari.',
+    },
+    exampleIds: [
+      'ex-1-4-ta',
+      'ex-1-4-chi',
+      'ex-1-4-tsu',
+      'ex-1-4-te',
+      'ex-1-4-to',
+      'ex-1-4-tokei',
+    ],
+    guidedQuestionIds: ['q-1-4-g1', 'q-1-4-g2'],
+    finalQuestionIds: ['q-1-4-f1', 'q-1-4-f2', 'q-1-4-f3', 'q-1-4-f4'],
+  },
+  {
+    id: 'n5-1-5-gabungan-kata-pertama',
+    levelId: 'jlpt-n5',
+    moduleId: 'n5-mod-01-hiragana-dasar',
+    order: 5,
+    code: '1.5',
+    title: 'Tinjauan & Gabungan Kata Pertama (あ〜と)',
+    estimatedMinutes: 8,
+    status: 'available',
+    objective: {
+      summary: 'Membaca dan menyimak kosakata nyata dari 20 huruf awal (あ〜と) tanpa mengandalkan romaji.',
+      observableCriteria: [
+        'Tidak tertukar pada pasangan huruf mirip seperti き vs さ dan ち vs さ.',
+        'Mampu menangkap kata yang diperdengarkan (seperti ちかてつ dan あした) tanpa transkrip.',
+        'Mampu menyusun kata 3–4 suku kata dari potongan huruf hiragana.',
+      ],
+      passThresholdPercent: 75,
+      whyItMatters:
+        'Latihan terpadu di akhir Modul 1 memastikan 20 huruf pertama benar-benar menempel sebagai kata bermakna sebelum masuk ke huruf berikutnya.',
+    },
+    exampleIds: [
+      'ex-1-5-chikatetsu',
+      'ex-1-5-ashita',
+      'ex-1-5-kutsu',
+      'ex-1-5-okashi',
+    ],
+    guidedQuestionIds: ['q-1-5-g1', 'q-1-5-g2'],
+    finalQuestionIds: ['q-1-5-f1', 'q-1-5-f2', 'q-1-5-f3', 'q-1-5-f4'],
+  },
+
+  // =========================================================================
+  // MODUL 4 — SALAM, ANGKA, JAM, HARI & HARGA (TERSEDIA PENUH)
+  // =========================================================================
+  {
+    id: 'n5-4-1-salam-perkenalan',
+    levelId: 'jlpt-n5',
+    moduleId: 'n5-mod-04-salam-angka-jam-harga',
+    order: 1,
+    code: '4.1',
+    title: 'Salam Harian & Perkenalan Diri',
+    estimatedMinutes: 7,
+    status: 'available',
+    objective: {
+      summary: 'Memilih salam sesuai waktu serta menyusun kalimat perkenalan diri sopan.',
+      observableCriteria: [
+        'Membedakan penggunaan おはようございます, こんにちは, dan こんばんは sesuai situasi.',
+        'Menyusun perkenalan diri sederhana dengan pola わたしは [nama] です.',
+        'Menangkap arti salam dasar lewat audio tanpa melihat transkrip.',
+      ],
+      passThresholdPercent: 75,
+      whyItMatters:
+        'Salam yang tepat membuka percakapan dengan sopan dan menunjukkan kesadaran waktu dalam budaya Jepang.',
+    },
+    exampleIds: [
+      'ex-4-1-ohayou',
+      'ex-4-1-konnichiwa',
+      'ex-4-1-konbanwa',
+      'ex-4-1-hajimemashite',
+      'ex-4-1-watashi',
+      'ex-4-1-jumaidil',
+      'ex-4-1-benkyou',
+    ],
+    guidedQuestionIds: ['q-4-1-g1', 'q-4-1-g2'],
+    finalQuestionIds: ['q-4-1-f1', 'q-4-1-f2', 'q-4-1-f3', 'q-4-1-f4'],
+  },
+  {
+    id: 'n5-4-2-angka-dasar',
+    levelId: 'jlpt-n5',
+    moduleId: 'n5-mod-04-salam-angka-jam-harga',
+    order: 2,
+    code: '4.2',
+    title: 'Angka 1–100 dalam Bahasa Jepang',
+    estimatedMinutes: 7,
+    status: 'available',
+    objective: {
+      summary: 'Membaca, menyimak, dan menyusun angka 1–100 beserta bentuk puluhan.',
+      observableCriteria: [
+        'Mengenali angka 1–10 (いち sampai じゅう) dan varian bacaan 4 (よん), 7 (なな), dan 9 (きゅう).',
+        'Menyusun angka puluhan seperti 25 (にじゅうご) dari potongan kata.',
+        'Memilih angka yang tepat saat mendengar penyebutan angka dalam audio.',
+      ],
+      passThresholdPercent: 75,
+      whyItMatters:
+        'Angka menjadi kunci untuk menyebutkan jam, tanggal, nomor kamar, dan harga barang.',
+    },
+    exampleIds: [
+      'ex-4-2-1-5',
+      'ex-4-2-6-10',
+      'ex-4-2-15',
+      'ex-4-2-25',
+      'ex-4-2-hyaku',
+    ],
+    guidedQuestionIds: ['q-4-2-g1', 'q-4-2-g2'],
+    finalQuestionIds: ['q-4-2-f1', 'q-4-2-f2', 'q-4-2-f3', 'q-4-2-f4'],
+  },
+  {
+    id: 'n5-4-3-menyebutkan-jam',
+    levelId: 'jlpt-n5',
+    moduleId: 'n5-mod-04-salam-angka-jam-harga',
+    order: 3,
+    code: '4.3',
+    title: 'Menyebutkan Jam (Pukul 01.00–12.00)',
+    estimatedMinutes: 8,
+    status: 'available',
+    objective: {
+      summary: 'Menyebutkan waktu tepat (〜じです), termasuk bacaan khusus pukul 4, 7, dan 9.',
+      observableCriteria: [
+        'Menggunakan bacaan khusus よじ (04.00), しちじ (07.00), dan くじ (09.00) dengan tepat.',
+        'Menyusun kalimat waktu seperti しちじです ketika melihat tampilan pukul 07.00.',
+        'Menjawab pertanyaan いま なんじですか dari audio singkat.',
+      ],
+      passThresholdPercent: 75,
+      whyItMatters:
+        'Tiga jam yang bunyinya berubah (4, 7, 9) sering keluar pada jadwal kereta, jam buka toko, dan ujian N5.',
+    },
+    exampleIds: [
+      'ex-4-3-nanji',
+      'ex-4-3-ichiji',
+      'ex-4-3-yoji',
+      'ex-4-3-shichiji',
+      'ex-4-3-kuji',
+    ],
+    guidedQuestionIds: ['q-4-3-g1', 'q-4-3-g2'],
+    finalQuestionIds: ['q-4-3-f1', 'q-4-3-f2', 'q-4-3-f3', 'q-4-3-f4'],
+  },
+  {
+    id: 'n5-4-4-hari-seminggu',
+    levelId: 'jlpt-n5',
+    moduleId: 'n5-mod-04-salam-angka-jam-harga',
+    order: 4,
+    code: '4.4',
+    title: 'Nama Hari dalam Seminggu (〜ようび)',
+    estimatedMinutes: 7,
+    status: 'available',
+    objective: {
+      summary: 'Mengenali nama hari Senin hingga Minggu dan menjawab pertanyaan hari apa (なんようび).',
+      observableCriteria: [
+        'Mengingat pasangan tujuh hari dari げつようび (Senin) sampai にちようび (Minggu).',
+        'Membedakan かようび (Selasa) dan きんようび (Jumat) lewat bunyi dan bentuk.',
+        'Menyusun jawaban hari yang benar berdasarkan petunjuk jadwal.',
+      ],
+      passThresholdPercent: 75,
+      whyItMatters:
+        'Berguna untuk membaca jadwal kerja, kelas, dan hari libur toko di Jepang.',
+    },
+    exampleIds: [
+      'ex-4-4-getsu-sui',
+      'ex-4-4-moku-kin',
+      'ex-4-4-do-nichi',
+      'ex-4-4-nanyoubi',
+    ],
+    guidedQuestionIds: ['q-4-4-g1', 'q-4-4-g2'],
+    finalQuestionIds: ['q-4-4-f1', 'q-4-4-f2', 'q-4-4-f3', 'q-4-4-f4'],
+  },
+  {
+    id: 'n5-4-5-harga-di-toko',
+    levelId: 'jlpt-n5',
+    moduleId: 'n5-mod-04-salam-angka-jam-harga',
+    order: 5,
+    code: '4.5',
+    title: 'Menanyakan & Mendengar Harga di Toko (〜えん)',
+    estimatedMinutes: 8,
+    status: 'available',
+    objective: {
+      summary: 'Menanyakan harga dengan いくらですか dan menangkap harga ratusan hingga ribuan yen dari dialog toko.',
+      observableCriteria: [
+        'Memahami perubahan bunyi angka ratusan dan ribuan: さんびゃく (300), ろっぴゃく (600), dan さんぜん (3.000).',
+        'Menangkap nominal harga yang diucapkan kasir dalam dialog pendek tanpa melihat transkrip.',
+        'Menyusun pertanyaan いくらですか untuk menanyakan harga barang.',
+      ],
+      passThresholdPercent: 75,
+      whyItMatters:
+        'Saat kasir menyebutkan harga dengan cepat, kepekaan mendengar perubahan bunyi ratusan dan ribuan membuat transaksi berjalan lancar.',
+    },
+    exampleIds: [
+      'ex-4-5-ikura',
+      'ex-4-5-sanbyaku',
+      'ex-4-5-roppyaku',
+      'ex-4-5-sanzen',
+      'ex-4-5-dialog-roti',
+    ],
+    guidedQuestionIds: ['q-4-5-g1', 'q-4-5-g2'],
+    finalQuestionIds: ['q-4-5-f1', 'q-4-5-f2', 'q-4-5-f3', 'q-4-5-f4'],
+  },
+];
