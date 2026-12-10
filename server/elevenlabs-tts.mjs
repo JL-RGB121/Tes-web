@@ -129,11 +129,18 @@ export function sanitizeJapaneseSpeechText(rawText) {
     .trim();
 }
 
-export function computeTtsCacheKey({ text, voiceId, modelId, voiceSettings }) {
+export function computeTtsCacheKey({
+  text,
+  voiceId,
+  modelId,
+  language = 'ja',
+  voiceSettings,
+}) {
   const payload = JSON.stringify({
     text,
     voiceId,
     modelId,
+    language,
     voiceSettings,
   });
   return createHash('sha256').update(payload).digest('hex');
@@ -438,6 +445,7 @@ export async function synthesizeElevenLabsSpeech({
     text: cleanText,
     voiceId: targetVoiceId,
     modelId: cfg.modelId,
+    language: 'ja',
     voiceSettings: cfg.voiceSettings,
   });
 

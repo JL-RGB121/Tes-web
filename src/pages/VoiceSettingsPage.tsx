@@ -346,6 +346,22 @@ export function VoiceSettingsPage({
               ? `${activeName || 'Suara Terpilih'} (ID: ${activeId})`
               : 'Belum dipilih — sementara memakai suara cadangan perangkat'}
           </div>
+          {status?.hasApiKey &&
+            activeId === 'Ly3eqwTkQpOSfkzZ1tl0' &&
+            accountVoiceIds.size > 0 &&
+            !accountVoiceIds.has('Ly3eqwTkQpOSfkzZ1tl0') && (
+              <p style={{ margin: '0.35rem 0 0', fontSize: '0.84rem', color: 'var(--err-text)' }}>
+                Rin Kanzaki belum terlihat di daftar Suara Akun. Tambahkan suara ini lewat{' '}
+                <a
+                  href="https://elevenlabs.io/app/voice-library"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  dashboard Voice Library ElevenLabs
+                </a>{' '}
+                lalu muat ulang status.
+              </p>
+            )}
         </div>
 
         {/* Panduan koneksi akun ElevenLabs */}

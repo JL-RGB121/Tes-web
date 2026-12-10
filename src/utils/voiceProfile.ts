@@ -45,8 +45,5 @@ export const VOICE_PROFILE: VoiceProfileConfig = {
   pitch: 1.03,
   dialoguePauseNormalMs: 240,
   dialoguePauseSlowMs: 420,
-  recordedSamples: {
-    'ex-4-1-ohayou': '/audio/ohayou.wav',
-    'ex-4-1-jumaidil': '/audio/hajimemashite.wav',
-  },
+  recordedSamples: {},
 };

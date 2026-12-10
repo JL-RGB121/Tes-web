@@ -11,6 +11,7 @@ import {
   Target,
 } from 'lucide-react';
 import { AudioControls } from '../components/AudioControls';
+import { KanaSoundBoard } from '../components/KanaSoundBoard';
 import { QuestionCard } from '../components/QuestionCard';
 import {
   getExampleById,
@@ -502,6 +503,9 @@ export function StudyRoomPage({
               );
             })}
           </div>
+
+          {/* Papan pelafalan cepat A→あ, I→い, dst. + Putar Semua untuk pelajaran kana */}
+          <KanaSoundBoard examples={examples} />
 
           {/* Tampilan Materi Utama */}
           <div

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { extractKanaSoundItems } from '../components/KanaSoundBoard';
 import { choice, defineLesson, ex, mergeContentPacks } from './authoring';
 import {
   FIRST_LESSON_ID,
@@ -121,5 +122,21 @@ describe('Validasi dan integritas data kurikulum N5', () => {
     const combined = mergeContentPacks([getMergedContent(), samplePack]);
     expect(validateContent(combined)).toEqual([]);
     expect(combined.lessons.some((l) => l.id === 'n5-5-4-contoh-tambahan')).toBe(true);
+  });
+
+  it('memetakan tombol pelafalan A-I-U-E-O dan baris kana lainnya dengan benar', () => {
+    const lesson11 = getLessonById('n5-1-1-hiragana-vokal')!;
+    const merged = getMergedContent();
+    const examples11 = lesson11.exampleIds
+      .map((id) => merged.examples.find((e) => e.id === id)!)
+      .filter(Boolean);
+    const items11 = extractKanaSoundItems(examples11);
+    expect(items11.map((i) => `${i.romaji}->${i.kana}`)).toEqual([
+      'A->あ',
+      'I->い',
+      'U->う',
+      'E->え',
+      'O->お',
+    ]);
   });
 });

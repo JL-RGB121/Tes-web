@@ -29,9 +29,11 @@ let activeAudioElement: HTMLAudioElement | null = null;
 let activeFetchController: AbortController | null = null;
 let activePlayToken = 0;
 
-/** Cache Blob URL di memori klien per (voiceId + teks Jepang) agar tombol Ulangi tidak memanggil API lagi. */
+/** Cache Blob URL di memori klien per (voiceId + model + bahasa + teks Jepang) agar klik ulang tidak memanggil API lagi. */
 const clientTtsBlobCache = new Map<string, string>();
 let activeClientVoiceId = 'Ly3eqwTkQpOSfkzZ1tl0';
+const ACTIVE_CLIENT_MODEL_ID = 'eleven_multilingual_v2';
+const ACTIVE_CLIENT_LANG = 'ja';
 let elevenLabsBackendDisabled = false;
 
 export function setClientActiveVoiceId(voiceId?: string | null): void {
@@ -243,7 +245,7 @@ async function fetchElevenLabsAudioUrl(
     return null;
   }
 
-  const cacheKey = `${activeClientVoiceId}::${japaneseText}`;
+  const cacheKey = `${activeClientVoiceId}::${ACTIVE_CLIENT_MODEL_ID}::${ACTIVE_CLIENT_LANG}::${japaneseText}`;
   const cachedUrl = clientTtsBlobCache.get(cacheKey);
   if (cachedUrl) {
     return cachedUrl;
@@ -271,13 +273,17 @@ async function fetchElevenLabsAudioUrl(
     }
 
     const serverVoiceId = res.headers.get('X-TTS-Voice-Id') || activeClientVoiceId;
+    const serverModelId = res.headers.get('X-TTS-Model') || ACTIVE_CLIENT_MODEL_ID;
     activeClientVoiceId = serverVoiceId;
 
     const blob = await res.blob();
     if (token !== activePlayToken) return null;
 
     const objectUrl = URL.createObjectURL(blob);
-    clientTtsBlobCache.set(`${serverVoiceId}::${japaneseText}`, objectUrl);
+    clientTtsBlobCache.set(
+      `${serverVoiceId}::${serverModelId}::${ACTIVE_CLIENT_LANG}::${japaneseText}`,
+      objectUrl
+    );
     return objectUrl;
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') {
@@ -449,6 +455,64 @@ export async function playAudioExample(
         err instanceof Error
           ? err.message
           : 'Suara Jepang gagal diputar di perangkat ini.'
+      );
+      callbacks?.onEnd?.();
+    }
+  }
+}
+
+export async function playKanaSequence(
+  kanaList: string[],
+  callbacks?: {
+    onItemStart?: (kana: string, index: number) => void;
+    onEnd?: () => void;
+    onError?: (message: string) => void;
+  }
+): Promise<void> {
+  stopAllAudio();
+  const token = activePlayToken;
+  const rate = VOICE_PROFILE.normalRate;
+
+  try {
+    for (let i = 0; i < kanaList.length; i += 1) {
+      if (token !== activePlayToken) return;
+      const kana = kanaList[i];
+      callbacks?.onItemStart?.(kana, i);
+
+      let played = false;
+      if (!elevenLabsBackendDisabled) {
+        const blobUrl = await fetchElevenLabsAudioUrl(kana, token);
+        if (token !== activePlayToken) return;
+        if (blobUrl) {
+          await playAudioUrl(blobUrl, rate, token);
+          played = true;
+        }
+      }
+
+      if (!played) {
+        const voice = getJapaneseVoice();
+        if (!voice) {
+          callbacks?.onError?.(
+            'Suara Jepang belum tersedia. Gunakan catatan baca di bawah.'
+          );
+          callbacks?.onEnd?.();
+          return;
+        }
+        await speakSegment(kana, rate, token, voice);
+      }
+
+      if (i < kanaList.length - 1 && token === activePlayToken) {
+        await waitMs(450);
+      }
+    }
+
+    if (token === activePlayToken) {
+      callbacks?.onEnd?.();
+    }
+  } catch (err) {
+    if (token === activePlayToken) {
+      callbacks?.onError?.(
+        err instanceof Error ? err.message : 'Gagal memutar urutan kana.'
       );
       callbacks?.onEnd?.();
     }
