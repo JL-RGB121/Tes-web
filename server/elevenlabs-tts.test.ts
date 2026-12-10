@@ -16,15 +16,15 @@ import {
 } from './elevenlabs-tts.mjs';
 
 describe('Backend ElevenLabs PVC TTS', () => {
-  it('melaporkan status default Rin Kanzaki tanpa membocorkan kredensial', () => {
+  it('melaporkan status default suara bawaan tanpa membocorkan kredensial', () => {
     const tmpRoot = mkdtempSync(path.join(os.tmpdir(), 'el-status-test-'));
     try {
       const status = getServerTtsStatus({}, tmpRoot);
       expect(status.configured).toBe(false);
       expect(status.hasApiKey).toBe(false);
       expect(status.hasVoiceId).toBe(true);
-      expect(status.activeVoiceId).toBe('Ly3eqwTkQpOSfkzZ1tl0');
-      expect(status.activeVoiceName).toBe('Rin Kanzaki - Soft & Elegant Japanese');
+      expect(status.activeVoiceId).toBe('Xb7hH8MSUJpSbSDYk0k2');
+      expect(status.activeVoiceName).toBe('Alice - Clear, Engaging Educator');
       expect(status.modelId).toBe('eleven_multilingual_v2');
       expect(JSON.stringify(status)).not.toContain('ELEVENLABS_API_KEY');
     } finally {

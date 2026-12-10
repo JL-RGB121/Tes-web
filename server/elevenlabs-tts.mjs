@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 export const DEFAULT_ELEVENLABS_MODEL_ID = 'eleven_multilingual_v2';
-export const DEFAULT_ELEVENLABS_VOICE_ID = 'Ly3eqwTkQpOSfkzZ1tl0';
-export const DEFAULT_ELEVENLABS_VOICE_NAME = 'Rin Kanzaki - Soft & Elegant Japanese';
+export const DEFAULT_ELEVENLABS_VOICE_ID = 'Xb7hH8MSUJpSbSDYk0k2';
+export const DEFAULT_ELEVENLABS_VOICE_NAME = 'Alice - Clear, Engaging Educator';
 
 export const DEFAULT_VOICE_SETTINGS = {
   stability: 0.6,

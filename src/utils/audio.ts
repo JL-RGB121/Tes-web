@@ -31,13 +31,13 @@ let activePlayToken = 0;
 
 /** Cache Blob URL di memori klien per (voiceId + model + bahasa + teks Jepang) agar klik ulang tidak memanggil API lagi. */
 const clientTtsBlobCache = new Map<string, string>();
-let activeClientVoiceId = 'Ly3eqwTkQpOSfkzZ1tl0';
+let activeClientVoiceId = 'Xb7hH8MSUJpSbSDYk0k2';
 const ACTIVE_CLIENT_MODEL_ID = 'eleven_multilingual_v2';
 const ACTIVE_CLIENT_LANG = 'ja';
 let elevenLabsBackendDisabled = false;
 
 export function setClientActiveVoiceId(voiceId?: string | null): void {
-  const next = voiceId?.trim() || 'Ly3eqwTkQpOSfkzZ1tl0';
+  const next = voiceId?.trim() || 'Xb7hH8MSUJpSbSDYk0k2';
   if (next !== activeClientVoiceId) {
     activeClientVoiceId = next;
     elevenLabsBackendDisabled = false;
