@@ -273,6 +273,19 @@ export function parseElevenLabsApiError(status, rawText, context = 'general') {
   }
 
   if (
+    status === 402 ||
+    detailStatus === 'payment_required' ||
+    combined.includes('paid_plan_required')
+  ) {
+    const err = new Error(
+      'Suara ini berasal dari Voice Library dan memerlukan paket ElevenLabs berbayar untuk dipakai lewat API (HTTP 402). Upgrade paket ElevenLabs atau pilih suara bawaan akun (mis. Alice) di Pengaturan Suara.'
+    );
+    err.statusCode = 402;
+    err.code = 'ELEVENLABS_PAID_PLAN_REQUIRED';
+    return err;
+  }
+
+  if (
     status === 404 ||
     detailStatus === 'voice_not_found' ||
     combined.includes('voice_not_found')
