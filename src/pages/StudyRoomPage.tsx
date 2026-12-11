@@ -22,13 +22,25 @@ import {
   getNextAvailableLesson,
   getQuestionById,
 } from '../data/catalog';
-import type { LearnerProgressState, QuestionAttemptRecord, StudyStage } from '../types/progress';
+import type {
+  ExerciseSessionState,
+  LearnerProgressState,
+  QuestionAttemptRecord,
+  StudyStage,
+} from '../types/progress';
 import { stopAllAudio } from '../utils/audio';
 import {
   gradeQuestionAnswer,
   type GradedResult,
   type UserAnswerInput,
 } from '../utils/grading';
+import {
+  applyQuestionOrder,
+  applyQuestionShuffle,
+  createExerciseSession,
+  getExerciseSessionKey,
+  isSessionValidForQuestions,
+} from '../utils/shuffle';
 import { playAnswerEffect } from '../utils/soundEffects';
 
 interface StudyRoomPageProps {
@@ -38,6 +50,7 @@ interface StudyRoomPageProps {
   progress: LearnerProgressState;
   onToggleRomaji: () => void;
   onStageChange: (lessonId: string, stage: StudyStage, subIndex?: number) => void;
+  onUpsertExerciseSession: (session: ExerciseSessionState) => void;
   onSubmitFinalTask: (
     lessonId: string,
     records: QuestionAttemptRecord[],
@@ -71,6 +84,7 @@ export function StudyRoomPage({
   progress,
   onToggleRomaji,
   onStageChange,
+  onUpsertExerciseSession,
   onSubmitFinalTask,
   onBackToCurriculum,
   onOpenLesson,
@@ -92,16 +106,22 @@ export function StudyRoomPage({
 
   const [stage, setStage] = useState<StudyStage>(initialStage);
   const [exampleIdx, setExampleIdx] = useState(0);
+  const [guidedSession, setGuidedSession] = useState<ExerciseSessionState | null>(null);
   const [guidedIdx, setGuidedIdx] = useState(0);
   const [guidedAnswers, setGuidedAnswers] = useState<Record<string, UserAnswerInput>>({});
   const [guidedChecked, setGuidedChecked] = useState<Record<string, GradedResult | null>>({});
 
+  const [finalSession, setFinalSession] = useState<ExerciseSessionState | null>(null);
   const [retryWrongIds, setRetryWrongIds] = useState<string[] | null>(null);
   const [finalIdx, setFinalIdx] = useState(0);
   const [finalAnswers, setFinalAnswers] = useState<Record<string, UserAnswerInput>>({});
   const [openedResultIds, setOpenedResultIds] = useState<Record<string, boolean>>({});
 
-  // Reset state lokal setiap kali berpindah pelajaran, sambil memulihkan posisi tahap & sub-indeks bila tersedia.
+  const guidedSessionKey = getExerciseSessionKey(lessonId, 'guided');
+  const finalSessionKey = getExerciseSessionKey(lessonId, 'final');
+
+  // Reset atau pulihkan sesi lokal setiap kali berpindah pelajaran, termasuk urutan soal,
+  // urutan pilihan, jawaban yang sudah diisi, dan posisi terakhir setelah refresh.
   useEffect(() => {
     stopAllAudio();
     const savedRecord = progress.lessonProgress[lessonId];
@@ -110,35 +130,94 @@ export function StudyRoomPage({
         ? 'tujuan'
         : initialStage;
     const safeSub = Math.max(0, initialSubIndex);
+
+    const savedGuided = progress.activeSessions?.[guidedSessionKey];
+    const nextGuidedSession = isSessionValidForQuestions(savedGuided, guidedQuestions)
+      ? savedGuided
+      : createExerciseSession(lessonId, 'guided', guidedQuestions, {
+          previousQuestionOrder: progress.lastQuestionOrders?.[guidedSessionKey],
+        });
+
+    const savedFinal = progress.activeSessions?.[finalSessionKey];
+    const nextFinalSession = isSessionValidForQuestions(savedFinal, allFinalQuestions)
+      ? savedFinal
+      : createExerciseSession(lessonId, 'final', allFinalQuestions, {
+          previousQuestionOrder: progress.lastQuestionOrders?.[finalSessionKey],
+        });
+
     setStage(resolvedStage);
     setExampleIdx(
       resolvedStage === 'contoh'
         ? Math.min(safeSub, Math.max(0, examples.length - 1))
         : 0
     );
+
+    setGuidedSession(nextGuidedSession);
+    const restoredGuidedIdx = isSessionValidForQuestions(savedGuided, guidedQuestions)
+      ? savedGuided.currentIndex
+      : resolvedStage === 'latihan'
+        ? safeSub
+        : 0;
     setGuidedIdx(
-      resolvedStage === 'latihan'
-        ? Math.min(safeSub, Math.max(0, guidedQuestions.length - 1))
-        : 0
+      Math.min(
+        Math.max(0, restoredGuidedIdx),
+        Math.max(0, nextGuidedSession.questionOrder.length - 1)
+      )
     );
-    setGuidedAnswers({});
-    setGuidedChecked({});
-    setRetryWrongIds(null);
+    setGuidedAnswers(nextGuidedSession.answers ?? {});
+    setGuidedChecked(nextGuidedSession.checked ?? {});
+
+    setFinalSession(nextFinalSession);
+    setRetryWrongIds(nextFinalSession.retryWrongIds ?? null);
+    const restoredFinalIdx = isSessionValidForQuestions(savedFinal, allFinalQuestions)
+      ? savedFinal.currentIndex
+      : resolvedStage === 'tugas'
+        ? safeSub
+        : 0;
     setFinalIdx(
-      resolvedStage === 'tugas'
-        ? Math.min(safeSub, Math.max(0, allFinalQuestions.length - 1))
-        : 0
+      Math.min(
+        Math.max(0, restoredFinalIdx),
+        Math.max(0, nextFinalSession.questionOrder.length - 1)
+      )
     );
-    setFinalAnswers({});
+    setFinalAnswers(nextFinalSession.answers ?? {});
+
+    if (resolvedStage === 'latihan' && !isSessionValidForQuestions(savedGuided, guidedQuestions)) {
+      onUpsertExerciseSession(nextGuidedSession);
+    }
+    if (resolvedStage === 'tugas' && !isSessionValidForQuestions(savedFinal, allFinalQuestions)) {
+      onUpsertExerciseSession(nextFinalSession);
+    }
+
     onStageChange(lessonId, resolvedStage, safeSub);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lessonId]);
 
+  const orderedGuidedQuestions = useMemo(() => {
+    if (!guidedSession) return guidedQuestions;
+    return applyQuestionOrder(guidedQuestions, guidedSession.questionOrder).map((q) =>
+      applyQuestionShuffle(
+        q,
+        guidedSession.optionOrders[q.id],
+        guidedSession.tileOrders[q.id]
+      )
+    );
+  }, [guidedQuestions, guidedSession]);
+
   const activeFinalQuestions = useMemo(() => {
-    if (!retryWrongIds || retryWrongIds.length === 0) return allFinalQuestions;
-    const setIds = new Set(retryWrongIds);
-    return allFinalQuestions.filter((q) => setIds.has(q.id));
-  }, [allFinalQuestions, retryWrongIds]);
+    const base =
+      retryWrongIds && retryWrongIds.length > 0
+        ? allFinalQuestions.filter((q) => new Set(retryWrongIds).has(q.id))
+        : allFinalQuestions;
+    if (!finalSession) return base;
+    return applyQuestionOrder(base, finalSession.questionOrder).map((q) =>
+      applyQuestionShuffle(
+        q,
+        finalSession.optionOrders[q.id],
+        finalSession.tileOrders[q.id]
+      )
+    );
+  }, [allFinalQuestions, retryWrongIds, finalSession]);
 
   const moveStage = (nextStage: StudyStage, subIndex = 0) => {
     stopAllAudio();
@@ -170,7 +249,7 @@ export function StudyRoomPage({
 
   const currentStageIdx = STAGES.findIndex((s) => s.id === stage);
   const currentExample = examples[exampleIdx];
-  const currentGuided = guidedQuestions[guidedIdx];
+  const currentGuided = orderedGuidedQuestions[guidedIdx];
   const currentFinal = activeFinalQuestions[finalIdx];
 
   const savedProgress = progress.lessonProgress[lesson.id];
@@ -186,11 +265,37 @@ export function StudyRoomPage({
       onStageChange(lessonId, 'contoh', exampleIdx);
     } else if (stage === 'latihan') {
       onStageChange(lessonId, 'latihan', guidedIdx);
-    } else if (stage === 'tugas' && !retryWrongIds) {
+    } else if (stage === 'tugas') {
       onStageChange(lessonId, 'tugas', finalIdx);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, exampleIdx, guidedIdx, finalIdx]);
+
+  // Simpan sesi latihan terbimbing (urutan soal, urutan pilihan, jawaban, posisi) ke localStorage.
+  useEffect(() => {
+    if (!lesson || lesson.status !== 'available' || !guidedSession) return;
+    if (stage !== 'latihan') return;
+    onUpsertExerciseSession({
+      ...guidedSession,
+      currentIndex: guidedIdx,
+      answers: guidedAnswers,
+      checked: guidedChecked,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, guidedIdx, guidedAnswers, guidedChecked]);
+
+  // Simpan sesi tugas akhir (urutan soal, urutan pilihan, jawaban, posisi) ke localStorage.
+  useEffect(() => {
+    if (!lesson || lesson.status !== 'available' || !finalSession) return;
+    if (stage !== 'tugas') return;
+    onUpsertExerciseSession({
+      ...finalSession,
+      currentIndex: finalIdx,
+      answers: finalAnswers,
+      retryWrongIds,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, finalIdx, finalAnswers, retryWrongIds]);
   const handleCheckGuided = () => {
     if (!currentGuided) return;
     const ans = guidedAnswers[currentGuided.id] ?? {};
@@ -234,20 +339,51 @@ export function StudyRoomPage({
     const wrongIds = wrongAttempts.map((item) => item.questionId);
     if (wrongIds.length === 0) return;
     stopAllAudio();
+    const prevOrder =
+      finalSession?.questionOrder ?? progress.lastQuestionOrders?.[finalSessionKey];
+    const nextSession = createExerciseSession(lesson.id, 'final', allFinalQuestions, {
+      previousQuestionOrder: prevOrder,
+      retryWrongIds: wrongIds,
+    });
+    setFinalSession(nextSession);
     setRetryWrongIds(wrongIds);
     setFinalIdx(0);
     setFinalAnswers({});
+    onUpsertExerciseSession(nextSession);
     setStage('tugas');
-    onStageChange(lesson.id, 'tugas');
+    onStageChange(lesson.id, 'tugas', 0);
     window.scrollTo({ top: 0 });
   };
 
   const handleStartFreshTask = () => {
     stopAllAudio();
+    const prevOrder =
+      finalSession?.questionOrder ?? progress.lastQuestionOrders?.[finalSessionKey];
+    const nextSession = createExerciseSession(lesson.id, 'final', allFinalQuestions, {
+      previousQuestionOrder: prevOrder,
+    });
+    setFinalSession(nextSession);
     setRetryWrongIds(null);
     setFinalIdx(0);
     setFinalAnswers({});
-    moveStage('tugas');
+    onUpsertExerciseSession(nextSession);
+    moveStage('tugas', 0);
+  };
+
+  const handleRestartGuided = () => {
+    stopAllAudio();
+    const prevOrder =
+      guidedSession?.questionOrder ?? progress.lastQuestionOrders?.[guidedSessionKey];
+    const nextSession = createExerciseSession(lesson.id, 'guided', guidedQuestions, {
+      previousQuestionOrder: prevOrder,
+    });
+    setGuidedSession(nextSession);
+    setGuidedIdx(0);
+    setGuidedAnswers({});
+    setGuidedChecked({});
+    onUpsertExerciseSession(nextSession);
+    onStageChange(lesson.id, 'latihan', 0);
+    window.scrollTo({ top: 0 });
   };
 
   const handleToggleResultItem = (questionId: string, isCorrect: boolean) => {
@@ -689,8 +825,17 @@ export function StudyRoomPage({
                 type="button"
                 className="btn btn-primary"
                 onClick={() => {
-                  setGuidedIdx(0);
-                  moveStage('latihan');
+                  const targetIdx = guidedSession?.currentIndex ?? 0;
+                  setGuidedIdx(
+                    Math.min(
+                      Math.max(0, targetIdx),
+                      Math.max(0, orderedGuidedQuestions.length - 1)
+                    )
+                  );
+                  if (guidedSession) {
+                    onUpsertExerciseSession(guidedSession);
+                  }
+                  moveStage('latihan', targetIdx);
                 }}
               >
                 <span>Latihan terbimbing</span>
@@ -708,13 +853,29 @@ export function StudyRoomPage({
         <section className="book-card" aria-label="Latihan terbimbing">
           <div
             style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.6rem',
+              flexWrap: 'wrap',
               fontSize: '0.84rem',
               fontWeight: 700,
               color: 'var(--ink-muted)',
               marginBottom: '0.65rem',
             }}
           >
-            Latihan {guidedIdx + 1} dari {guidedQuestions.length}
+            <span>
+              Latihan {guidedIdx + 1} dari {orderedGuidedQuestions.length}
+            </span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={handleRestartGuided}
+              style={{ minHeight: 32, padding: '0.2rem 0.55rem', fontSize: '0.78rem' }}
+            >
+              <RotateCcw size={14} aria-hidden="true" />
+              <span>Ulangi Latihan</span>
+            </button>
           </div>
 
           <QuestionCard
@@ -730,7 +891,7 @@ export function StudyRoomPage({
             checkedResult={guidedChecked[currentGuided.id] ?? null}
             onKeyboardSubmit={() => {
               if (guidedChecked[currentGuided.id]) {
-                if (guidedIdx < guidedQuestions.length - 1) {
+                if (guidedIdx < orderedGuidedQuestions.length - 1) {
                   stopAllAudio();
                   setGuidedIdx((i) => i + 1);
                 } else {
@@ -800,7 +961,7 @@ export function StudyRoomPage({
                   style={{ flex: 1 }}
                   onClick={() => {
                     stopAllAudio();
-                    if (guidedIdx < guidedQuestions.length - 1) {
+                    if (guidedIdx < orderedGuidedQuestions.length - 1) {
                       setGuidedIdx((i) => i + 1);
                     } else {
                       handleStartFreshTask();
@@ -808,7 +969,7 @@ export function StudyRoomPage({
                   }}
                 >
                   <span>
-                    {guidedIdx < guidedQuestions.length - 1
+                    {guidedIdx < orderedGuidedQuestions.length - 1
                       ? 'Latihan berikutnya'
                       : 'Mulai Tugas Akhir'}
                   </span>

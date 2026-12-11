@@ -7,6 +7,7 @@ import { ReviewPage } from './pages/ReviewPage';
 import { StudyRoomPage } from './pages/StudyRoomPage';
 import { VoiceSettingsPage } from './pages/VoiceSettingsPage';
 import type {
+  ExerciseSessionState,
   LearnerProgressState,
   QuestionAttemptRecord,
   StudyStage,
@@ -20,6 +21,7 @@ import {
   markLessonStage,
   resolveReviewQuestion,
   saveProgressState,
+  upsertExerciseSession,
 } from './utils/storage';
 
 type PageTab = 'beranda' | 'kurikulum' | 'belajar' | 'ulasan' | 'pengaturan-suara';
@@ -206,6 +208,10 @@ export function App() {
     setProgress((prev) => markLessonStage(prev, lessonId, stage, subIndex));
   };
 
+  const handleUpsertExerciseSession = (session: ExerciseSessionState) => {
+    setProgress((prev) => upsertExerciseSession(prev, session));
+  };
+
   const handleSubmitFinalTask = (
     lessonId: string,
     records: QuestionAttemptRecord[],
@@ -370,6 +376,7 @@ export function App() {
             progress={progress}
             onToggleRomaji={handleToggleRomaji}
             onStageChange={handleStageChange}
+            onUpsertExerciseSession={handleUpsertExerciseSession}
             onSubmitFinalTask={handleSubmitFinalTask}
             onBackToCurriculum={() => handleNavClick('kurikulum')}
             onOpenLesson={openLesson}

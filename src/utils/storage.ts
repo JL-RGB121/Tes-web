@@ -1,10 +1,13 @@
 import type {
+  ExercisePhase,
+  ExerciseSessionState,
   LearnerProgressState,
   LessonProgressRecord,
   QuestionAttemptRecord,
   StudyStage,
 } from '../types/progress';
 import { buildScoreSummary } from './grading';
+import { getExerciseSessionKey } from './shuffle';
 
 const STORAGE_KEY = 'kotoba_note_n5_progress_v1';
 
@@ -20,6 +23,8 @@ export function createInitialProgressState(): LearnerProgressState {
     selectedVoiceName: null,
     lessonProgress: {},
     reviewQueue: {},
+    activeSessions: {},
+    lastQuestionOrders: {},
   };
 }
 
@@ -49,6 +54,8 @@ export function loadProgressState(): LearnerProgressState {
         typeof parsed.selectedVoiceName === 'string' ? parsed.selectedVoiceName : null,
       lessonProgress: parsed.lessonProgress ?? {},
       reviewQueue: parsed.reviewQueue ?? {},
+      activeSessions: parsed.activeSessions ?? {},
+      lastQuestionOrders: parsed.lastQuestionOrders ?? {},
     };
   } catch {
     return createInitialProgressState();
@@ -167,6 +174,15 @@ export function applyFinalTaskSubmission(
     updatedAt: now,
   };
 
+  const finalKey = getExerciseSessionKey(lessonId, 'final');
+  const nextActiveSessions = { ...(state.activeSessions ?? {}) };
+  const completedSession = nextActiveSessions[finalKey];
+  const nextLastOrders = { ...(state.lastQuestionOrders ?? {}) };
+  if (completedSession && !isRetryWrongOnly && completedSession.questionOrder.length > 0) {
+    nextLastOrders[finalKey] = completedSession.questionOrder;
+  }
+  delete nextActiveSessions[finalKey];
+
   return {
     ...state,
     lastLessonId: lessonId,
@@ -177,6 +193,44 @@ export function applyFinalTaskSubmission(
       [lessonId]: updatedRecord,
     },
     reviewQueue: nextReviewQueue,
+    activeSessions: nextActiveSessions,
+    lastQuestionOrders: nextLastOrders,
+  };
+}
+
+export function upsertExerciseSession(
+  state: LearnerProgressState,
+  session: ExerciseSessionState
+): LearnerProgressState {
+  const key = getExerciseSessionKey(session.lessonId, session.phase);
+  return {
+    ...state,
+    activeSessions: {
+      ...(state.activeSessions ?? {}),
+      [key]: session,
+    },
+    lastQuestionOrders:
+      !session.retryWrongIds && session.questionOrder.length > 0
+        ? {
+            ...(state.lastQuestionOrders ?? {}),
+            [key]: session.questionOrder,
+          }
+        : state.lastQuestionOrders ?? {},
+  };
+}
+
+export function clearExerciseSession(
+  state: LearnerProgressState,
+  lessonId: string,
+  phase: ExercisePhase
+): LearnerProgressState {
+  const key = getExerciseSessionKey(lessonId, phase);
+  if (!state.activeSessions?.[key]) return state;
+  const nextActiveSessions = { ...state.activeSessions };
+  delete nextActiveSessions[key];
+  return {
+    ...state,
+    activeSessions: nextActiveSessions,
   };
 }
 

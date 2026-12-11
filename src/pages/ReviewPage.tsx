@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -18,6 +18,11 @@ import {
   type GradedResult,
   type UserAnswerInput,
 } from '../utils/grading';
+import {
+  applyQuestionShuffle,
+  shuffleDistinctIds,
+  shuffleWordTiles,
+} from '../utils/shuffle';
 import { playAnswerEffect } from '../utils/soundEffects';
 import { getActiveReviewItems } from '../utils/storage';
 
@@ -57,6 +62,42 @@ export function ReviewPage({
   const sourceLesson = currentItem
     ? getLessonById(currentItem.lessonId)
     : undefined;
+
+  const [reviewOrders, setReviewOrders] = useState<
+    Record<string, { optionOrder?: string[]; tileOrder?: string[] }>
+  >({});
+
+  useEffect(() => {
+    if (!currentQuestion) return;
+    setReviewOrders((prev) => {
+      if (prev[currentQuestion.id]) return prev;
+      return {
+        ...prev,
+        [currentQuestion.id]: {
+          optionOrder: currentQuestion.options
+            ? shuffleDistinctIds(currentQuestion.options.map((o) => o.id))
+            : undefined,
+          tileOrder: currentQuestion.tiles
+            ? shuffleWordTiles(
+                currentQuestion.tiles,
+                currentQuestion.correctTileTexts
+              ).map((t) => t.id)
+            : undefined,
+        },
+      };
+    });
+  }, [currentQuestion]);
+
+  const shuffledCurrentQuestion = useMemo(() => {
+    if (!currentQuestion) return undefined;
+    const entry = reviewOrders[currentQuestion.id];
+    if (!entry) return currentQuestion;
+    return applyQuestionShuffle(
+      currentQuestion,
+      entry.optionOrder,
+      entry.tileOrder
+    );
+  }, [currentQuestion, reviewOrders]);
 
   const isCurrentChecked =
     lastFeedback && currentQuestion?.id === lastFeedback.questionId
@@ -104,6 +145,27 @@ export function ReviewPage({
     if (!currentQuestion) return;
     setLastFeedback(null);
     setAnswers((prev) => ({ ...prev, [currentQuestion.id]: {} }));
+    setReviewOrders((prev) => {
+      const prevEntry = prev[currentQuestion.id];
+      return {
+        ...prev,
+        [currentQuestion.id]: {
+          optionOrder: currentQuestion.options
+            ? shuffleDistinctIds(
+                currentQuestion.options.map((o) => o.id),
+                prevEntry?.optionOrder
+              )
+            : undefined,
+          tileOrder: currentQuestion.tiles
+            ? shuffleWordTiles(
+                currentQuestion.tiles,
+                currentQuestion.correctTileTexts,
+                prevEntry?.tileOrder
+              ).map((t) => t.id)
+            : undefined,
+        },
+      };
+    });
   };
 
   // Keadaan kosong: arahkan pengguna ke pelajaran pertama
@@ -221,7 +283,7 @@ export function ReviewPage({
           </div>
 
           <QuestionCard
-            question={currentQuestion}
+            question={shuffledCurrentQuestion ?? currentQuestion}
             modeContext="review"
             answer={currentAnswer}
             onChangeAnswer={(next) =>
