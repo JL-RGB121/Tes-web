@@ -23,8 +23,8 @@ describe('Backend ElevenLabs PVC TTS', () => {
       expect(status.configured).toBe(false);
       expect(status.hasApiKey).toBe(false);
       expect(status.hasVoiceId).toBe(true);
-      expect(status.activeVoiceId).toBe('Xb7hH8MSUJpSbSDYk0k2');
-      expect(status.activeVoiceName).toBe('Alice - Clear, Engaging Educator');
+      expect(status.activeVoiceId).toBe('Ly3eqwTkQpOSfkzZ1tl0');
+      expect(status.activeVoiceName).toBe('Rin Kanzaki - Soft & Elegant Japanese');
       expect(status.modelId).toBe('eleven_multilingual_v2');
       expect(JSON.stringify(status)).not.toContain('ELEVENLABS_API_KEY');
     } finally {

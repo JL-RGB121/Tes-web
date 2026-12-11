@@ -4,8 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 export const DEFAULT_ELEVENLABS_MODEL_ID = 'eleven_multilingual_v2';
-export const DEFAULT_ELEVENLABS_VOICE_ID = 'Xb7hH8MSUJpSbSDYk0k2';
-export const DEFAULT_ELEVENLABS_VOICE_NAME = 'Alice - Clear, Engaging Educator';
+export const DEFAULT_ELEVENLABS_VOICE_ID = 'Ly3eqwTkQpOSfkzZ1tl0';
+export const DEFAULT_ELEVENLABS_VOICE_NAME = 'Rin Kanzaki - Soft & Elegant Japanese';
 
 export const DEFAULT_VOICE_SETTINGS = {
   stability: 0.6,
@@ -240,9 +240,22 @@ export function parseElevenLabsApiError(status, rawText, context = 'general') {
   if (status === 401) {
     if (
       detailStatus === 'missing_permissions' ||
+      combined.includes('missing_permissions') ||
       combined.includes('voices_write') ||
-      combined.includes('missing_permissions')
+      combined.includes('text_to_speech')
     ) {
+      if (
+        context === 'tts' ||
+        (combined.includes('text_to_speech') && !combined.includes('voices_write'))
+      ) {
+        const err = new Error(
+          'API key ElevenLabs belum punya izin Text to Speech. Aktifkan izin Text to Speech di ElevenLabs → API Keys, lalu coba lagi.'
+        );
+        err.statusCode = 401;
+        err.code = 'ELEVENLABS_MISSING_TTS_PERMISSION';
+        return err;
+      }
+
       const err = new Error(
         'API key ElevenLabs belum punya izin Voices Write. Aktifkan izin ini di ElevenLabs → API Keys, lalu coba lagi.'
       );
@@ -256,6 +269,19 @@ export function parseElevenLabsApiError(status, rawText, context = 'general') {
     );
     err.statusCode = 401;
     err.code = 'ELEVENLABS_INVALID_API_KEY';
+    return err;
+  }
+
+  if (
+    status === 404 ||
+    detailStatus === 'voice_not_found' ||
+    combined.includes('voice_not_found')
+  ) {
+    const err = new Error(
+      'Suara yang dipilih belum tersedia di akun ElevenLabs Anda. Tambahkan suara tersebut satu kali lewat dashboard ElevenLabs → Voice Library, lalu coba lagi.'
+    );
+    err.statusCode = 404;
+    err.code = 'ELEVENLABS_VOICE_NOT_AVAILABLE';
     return err;
   }
 
@@ -481,7 +507,7 @@ export async function synthesizeElevenLabsSpeech({
 
   if (!res.ok) {
     const detail = await res.text();
-    throw parseElevenLabsApiError(res.status, detail, 'general');
+    throw parseElevenLabsApiError(res.status, detail, 'tts');
   }
 
   const arrayBuffer = await res.arrayBuffer();

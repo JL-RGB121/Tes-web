@@ -31,7 +31,7 @@ let activePlayToken = 0;
 
 /** Cache Blob URL di memori klien per (voiceId + model + bahasa + teks Jepang) agar klik ulang tidak memanggil API lagi. */
 const clientTtsBlobCache = new Map<string, string>();
-let activeClientVoiceId = 'Xb7hH8MSUJpSbSDYk0k2';
+let activeClientVoiceId = 'Ly3eqwTkQpOSfkzZ1tl0';
 const ACTIVE_CLIENT_MODEL_ID = 'eleven_multilingual_v2';
 const ACTIVE_CLIENT_LANG = 'ja';
 let elevenLabsBackendDisabled = false;
